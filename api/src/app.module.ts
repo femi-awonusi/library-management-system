@@ -7,6 +7,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { GenresModule } from './genres/genres.module.js';
 import { BooksModule } from './books/books.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { ReadingListModule } from './reading-list/reading-list.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -16,6 +17,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     GenresModule,
     BooksModule,
     AuthModule,
+    ReadingListModule,
 
     // Distributed tracing, auto-correlated logs, request/job metrics, error
     // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com,

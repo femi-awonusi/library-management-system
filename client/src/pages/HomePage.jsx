@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import SearchBar from '../components/SearchBar';
 import BookGrid from '../components/BookGrid';
+import Navbar from '../components/Navbar';
 
 function HomePage() {
   const [search, setSearch] = useState('');
@@ -59,45 +60,49 @@ function HomePage() {
   }, []);
 
   return (
-    <main className="home-page">
-      <header>
-        <h1>Library Catalog</h1>
-        <p>Browse and discover books in our library.</p>
-      </header>
+    <>
+      <Navbar />
 
-      <section className="catalog-controls">
-        <SearchBar onSearch={handleSearch} />
+      <main className="home-page">
+        <header>
+          <h1>Library Catalog</h1>
+          <p>Browse and discover books in our library.</p>
+        </header>
 
-        <div className="genre-filter">
-          <label htmlFor="genre-filter">
-            Filter by genre:
-          </label>
+        <section className="catalog-controls">
+          <SearchBar onSearch={handleSearch} />
 
-          <select
-            id="genre-filter"
-            value={genreId}
-            onChange={(event) => setGenreId(event.target.value)}
-            disabled={genreLoading || Boolean(genreError)}
-          >
-            <option value="">All Genres</option>
+          <div className="genre-filter">
+            <label htmlFor="genre-filter">
+              Filter by genre:
+            </label>
 
-            {genres.map((genre) => (
-              <option key={genre.id} value={genre.id}>
-                {genre.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </section>
+            <select
+              id="genre-filter"
+              value={genreId}
+              onChange={(event) => setGenreId(event.target.value)}
+              disabled={genreLoading || Boolean(genreError)}
+            >
+              <option value="">All Genres</option>
 
-      {genreError && (
-        <p role="alert">
-          Unable to load genres: {genreError}
-        </p>
-      )}
+              {genres.map((genre) => (
+                <option key={genre.id} value={genre.id}>
+                  {genre.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </section>
 
-      <BookGrid genreId={genreId} search={search} />
-    </main>
+        {genreError && (
+          <p role="alert">
+            Unable to load genres: {genreError}
+          </p>
+        )}
+
+        <BookGrid genreId={genreId} search={search} />
+      </main>
+    </>
   );
 }
 
