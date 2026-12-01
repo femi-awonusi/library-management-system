@@ -12,6 +12,19 @@ enum Role {
   LIBRARIAN
 }
 
+enum BorrowStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  RETURNED
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
 model Genre {
   id        Int      @id @default(autoincrement())
   name      String   @unique
@@ -34,6 +47,7 @@ model Book {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  borrowRequests BorrowRequest[]
 }
 
 model User {
@@ -45,6 +59,8 @@ model User {
   readingListItems ReadingListItem[]
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
+  borrowRequests BorrowRequest[]
+  bookings       Booking[]
 }
 
 model ReadingListItem {
@@ -57,4 +73,56 @@ model ReadingListItem {
   book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
 
   @@unique([userId, bookId])
+}
+
+model BorrowRequest {
+  id         Int          @id @default(autoincrement())
+  userId     Int
+  bookId     Int
+  status     BorrowStatus @default(PENDING)
+  requestDate DateTime    @default(now())
+  dueDate    DateTime
+  returnDate DateTime?
+  fineAmount Float        @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book Book @relation(fields: [bookId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([bookId])
+  @@index([status])
+}
+
+model Space {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique
+  description String?
+  location    String?
+  capacity    Int       @default(1)
+  bookings    Booking[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Booking {
+  id        Int           @id @default(autoincrement())
+  userId    Int
+  spaceId   Int
+  startTime DateTime
+  endTime   DateTime
+  status    BookingStatus @default(PENDING)
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  space Space @relation(fields: [spaceId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([spaceId, startTime, endTime])
+  @@index([status])
 }
