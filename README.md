@@ -1,16 +1,77 @@
 # Library Management System
 
-A backend application for managing library users, books, and genres, built with NestJS, Prisma ORM, and PostgreSQL.
+A full-stack library management application built with **NestJS, React, Prisma ORM, and PostgreSQL**. It enables users to browse books, manage reading lists, submit reviews, request to borrow books, and book library spaces. Librarians have access to administrative tools for managing library operations.
+
+## Live Application
+
+- **Frontend:** https://library-management-client-jet.vercel.app/
+- **Backend API:** https://library-management-api-rtcr.onrender.com
+- **GitHub Repository:** https://github.com/femi-awonusi/library-management-system
+
+## Features
+
+### Book Catalogue
+
+- Browse books and their associated genres.
+- Search and filter books.
+- Paginated book listings.
+- View individual book details.
+- Librarian-only book creation, updating, and deletion.
+
+### Authentication and Authorisation
+
+- User registration and login.
+- JWT-based authentication.
+- Role-based access control.
+- Two user roles: `PATRON` and `LIBRARIAN`.
+- Protected routes for authorised operations.
+
+### Reading List
+
+- Add and remove books from a personal reading list.
+- Persist reading-list data using browser local storage.
+
+### Book Reviews and Ratings
+
+- Submit ratings and written reviews.
+- View reviews associated with individual books.
+- Display average ratings and review counts.
+- Prevent duplicate reviews from the same user for a book.
+
+### Borrow Tracking
+
+- Submit book borrowing requests.
+- Track borrowing request statuses.
+- Record book returns.
+- Calculate overdue fines using a reusable fine-calculation function.
+
+### Library Space Booking
+
+- View and book available library spaces.
+- Submit booking requests with start and end times.
+- Prevent overlapping bookings for the same space.
+- Track booking statuses.
+
+### Admin Dashboard
+
+- View and manage borrowing requests.
+- Update borrowing request statuses.
+- View space bookings.
+- Restrict administrative access to librarians.
 
 ## Technologies
 
-- Node.js
-- TypeScript
-- NestJS
-- Prisma ORM
-- PostgreSQL
-- Neon (hosted PostgreSQL)
-- Git and GitHub
+| Area            | Technologies                |
+| --------------- | --------------------------- |
+| Backend         | Node.js, TypeScript, NestJS |
+| Frontend        | React, Vite, JavaScript     |
+| Database        | PostgreSQL, Neon            |
+| ORM             | Prisma ORM                  |
+| Authentication  | JWT, Passport               |
+| API Validation  | NestJS ValidationPipe, DTOs |
+| Testing         | Vitest, Supertest           |
+| Deployment      | Render, Vercel              |
+| Version Control | Git, GitHub                 |
 
 ## Project Structure
 
@@ -22,68 +83,100 @@ library-management-system/
 │   │   ├── schema.prisma
 │   │   └── seed.ts
 │   ├── src/
+│   │   ├── admin/
+│   │   ├── auth/
+│   │   ├── books/
+│   │   ├── bookings/
+│   │   ├── borrow-requests/
+│   │   ├── genres/
+│   │   ├── reviews/
+│   │   └── prisma/
+│   ├── test/
 │   ├── .env.example
 │   ├── package.json
 │   └── prisma7.config.ts
+├── client/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── context/
+│   │   └── pages/
+│   ├── package.json
+│   └── vercel.json
 ├── .gitignore
 └── README.md
 ```
 
-## Database Schema
+## Database Design
 
-The database includes three core models:
+The application uses PostgreSQL with Prisma ORM to manage relational data.
 
-- **User:** Stores user information and assigns each user a role.
-- **Genre:** Stores unique book genre categories.
-- **Book:** Stores book information and references its genre.
+Core database models include:
 
-The `Role` enum defines two permitted user roles:
+- **User:** Stores user information and assigned roles.
+- **Genre:** Stores book genre categories.
+- **Book:** Stores book details and references its genre.
+- **Review:** Stores user ratings and reviews for books.
+- **BorrowRequest:** Tracks borrowing requests and returns.
+- **Space:** Stores library spaces available for booking.
+- **Booking:** Stores library space reservations.
+
+The `Role` enum defines:
 
 - `PATRON`
 - `LIBRARIAN`
 
 New users default to the `PATRON` role.
 
-## Schema Decisions
+Additional enums manage borrowing and booking statuses.
 
-### Why Book references Genre
+### Database Relationships
 
-The `Book` model references the `Genre` model through a `genreId` foreign key instead of embedding genre information directly in every book record.
+The application uses relational database design to maintain data consistency and referential integrity.
 
-This relational design was selected for the following reasons:
+For example, the relationship between `Genre` and `Book` is one-to-many: one genre can contain multiple books, while each book references a genre through a foreign key.
 
-1. **Data consistency:** A genre is stored once and referenced by multiple books.
-2. **Reduced duplication:** Genre names do not need to be repeated in every book record.
-3. **Referential integrity:** The foreign key relationship ensures that a book references an existing genre.
-4. **Maintainability:** Updating a genre name does not require updating every associated book.
-5. **Query efficiency:** Prisma relations make it straightforward to retrieve books together with their associated genres.
+The `Review`, `BorrowRequest`, and `Booking` models also establish relationships with users and their associated resources.
 
-The relationship is one-to-many: one genre can have multiple books, while each book belongs to one genre.
+### Why PostgreSQL and Prisma?
 
-### Prisma versus a Document Database
+PostgreSQL was selected because the application contains structured data with clear relationships and requires reliable relational constraints.
 
-Prisma models relational data using structured models, fields, and explicit relationships. A document database, such as MongoDB, can store related information as embedded documents or references within flexible JSON-like documents.
+Prisma provides:
 
-For this application, PostgreSQL with Prisma was selected because the library data has clear relationships and benefits from relational constraints and structured queries.
+- Type-safe database queries.
+- Schema-based data modelling.
+- Database migration management.
+- Convenient relationship queries.
+- Generated database client functionality.
 
 ## Database Seeding
 
-The seed script is located at `api/prisma/seed.ts`.
+The seed script is located at:
 
-It creates:
+`api/prisma/seed.ts`
 
-- 4 genres: Fantasy, Science Fiction, Mystery, and Non-fiction.
-- 20 books distributed across the four genres.
+It creates initial sample data, including:
 
-The seed script uses existing-record checks and upsert operations to reduce duplicate records when it is run repeatedly.
+- Four genres: Fantasy, Science Fiction, Mystery, and Non-fiction.
+- Twenty books distributed across the four genres.
 
-Run the seed script from the `api` directory:
+The seed script uses upsert operations to reduce duplicate records when executed repeatedly.
+
+Run it from the `api` directory:
 
 ```powershell
 npm run db:seed
 ```
 
-## Setup Instructions
+## Installation and Setup
+
+### Prerequisites
+
+Install the following:
+
+- Node.js and npm.
+- Git.
+- PostgreSQL database or Neon account.
 
 ### 1. Clone the repository
 
@@ -92,70 +185,172 @@ git clone https://github.com/femi-awonusi/library-management-system.git
 cd library-management-system
 ```
 
-### 2. Install dependencies
+### 2. Set up the backend
 
 ```powershell
 cd api
 npm ci
 ```
 
-### 3. Configure environment variables
+Create a `.env` file in the `api` directory using `.env.example` as a template.
 
-Create a local `.env` file using `.env.example` as a template.
+Configure the following environment variables:
 
-Configure:
+```env
+DATABASE_URL="your-neon-pooled-connection-string"
+DIRECT_URL="your-neon-direct-connection-string"
+JWT_SECRET="your-secure-jwt-secret"
+```
 
-- `DATABASE_URL`: Neon pooled PostgreSQL connection string.
-- `DIRECT_URL`: Neon direct PostgreSQL connection string.
+Do not commit your actual `.env` file or expose database credentials and JWT secrets.
 
-Keep your actual credentials private. Never commit `.env` to GitHub.
+### 3. Generate Prisma Client and apply migrations
 
-### 4. Generate Prisma Client
+From the `api` directory:
 
 ```powershell
 npx prisma generate
-```
-
-### 5. Apply database migrations
-
-```powershell
 npx prisma migrate deploy
 ```
 
-### 6. Seed the database
+### 4. Seed the database
 
 ```powershell
 npm run db:seed
 ```
 
-### 7. Build the application
+### 5. Start the backend
+
+```powershell
+npm run start:dev
+```
+
+The API runs locally at:
+
+`http://localhost:3000`
+
+### 6. Set up the frontend
+
+Open another VS Code integrated terminal and navigate to the `client` directory:
+
+```powershell
+cd client
+npm ci
+```
+
+Create a `.env` file in `client`:
+
+```env
+VITE_API_URL=http://localhost:3000
+```
+
+Start the frontend:
+
+```powershell
+npm run dev
+```
+
+The frontend runs locally at:
+
+`http://localhost:5173`
+
+## API Endpoints
+
+The backend exposes REST API endpoints for the application's main features.
+
+| Method | Endpoint                     | Description                            |
+| ------ | ---------------------------- | -------------------------------------- |
+| POST   | `/auth/register`             | Register a user                        |
+| POST   | `/auth/login`                | Authenticate a user                    |
+| GET    | `/books`                     | Retrieve books                         |
+| GET    | `/books/:id`                 | Retrieve a book                        |
+| POST   | `/books`                     | Create a book (librarian)              |
+| PATCH  | `/books/:id`                 | Update a book (librarian)              |
+| DELETE | `/books/:id`                 | Delete a book (librarian)              |
+| GET    | `/genres`                    | Retrieve genres                        |
+| GET    | `/books/:bookId/reviews`     | Retrieve book reviews                  |
+| POST   | `/books/:bookId/reviews`     | Submit a review                        |
+| PATCH  | `/books/:bookId/reviews`     | Update a review                        |
+| DELETE | `/books/:bookId/reviews`     | Delete a review                        |
+| POST   | `/bookings`                  | Create a space booking                 |
+| GET    | `/admin/borrow-requests`     | View borrowing requests (librarian)    |
+| PATCH  | `/admin/borrow-requests/:id` | Update a borrowing request (librarian) |
+| GET    | `/admin/bookings`            | View bookings (librarian)              |
+
+Protected endpoints require a valid JWT access token in the request header:
+
+```http
+Authorization: Bearer YOUR_ACCESS_TOKEN
+```
+
+## Testing
+
+The backend uses Vitest for unit testing and Supertest for end-to-end HTTP testing.
+
+Run unit tests:
+
+```powershell
+npm test
+```
+
+Run end-to-end tests:
+
+```powershell
+npm run test:e2e
+```
+
+Build the backend:
 
 ```powershell
 npm run build
 ```
 
-## Verification
+### Verified Test Results
 
-Validate the Prisma schema:
+The latest successful test run reported:
 
-```powershell
-npx prisma validate
-```
+| Test category    | Test files | Tests passed |
+| ---------------- | ---------: | -----------: |
+| Unit tests       |          9 |           13 |
+| End-to-end tests |          1 |            4 |
+| **Total**        |     **10** |       **17** |
 
-Check migration status:
+All 17 tests passed, and the NestJS production build completed successfully.
 
-```powershell
-npx prisma migrate status
-```
+## Deployment
 
-Build the NestJS application:
+The application is deployed using:
 
-```powershell
-npm run build
-```
+- **Render:** Hosts the NestJS backend API.
+- **Vercel:** Hosts the React frontend.
+- **Neon:** Provides the hosted PostgreSQL database.
+
+Frontend: https://library-management-client-jet.vercel.app/
+
+Backend: https://library-management-api-rtcr.onrender.com
+
+## Engineering Decisions
+
+### Relational Data Modelling
+
+Relational database modelling was chosen to represent the relationships between users, books, genres, reviews, borrowing requests, and bookings.
+
+### JWT Authentication
+
+JWT authentication provides a stateless mechanism for authenticating users and protecting restricted API routes.
+
+### Role-Based Access Control
+
+The application distinguishes between patrons and librarians. Librarian-only operations are protected through authentication and role guards.
+
+### Booking Conflict Prevention
+
+The booking service checks for existing overlapping bookings before creating a new reservation. This prevents conflicting bookings for the same library space.
+
+### Fine Calculation
+
+Overdue fines are calculated through a separate reusable function. This makes the calculation easier to test and maintain.
 
 ## Project Status
 
-The core database modelling, migrations, and seed data have been implemented. The project uses a hosted Neon PostgreSQL database for persistence.
-
-Clinical or other external validation is not applicable to this library management assignment.# library-management-system
+The application has been implemented and deployed with its core library management features, administrative functionality, automated backend tests, and production builds.
