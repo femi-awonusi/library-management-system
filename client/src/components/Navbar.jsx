@@ -25,6 +25,8 @@ function Navbar() {
       <div className="navbar-links">
         <Link to="/">Home</Link>
 
+        <Link to="/space-booking">Book a Space</Link>
+
         <span>Reading List ({readingList.length})</span>
 
         {user?.role === 'LIBRARIAN' && (
