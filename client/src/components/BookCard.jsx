@@ -19,28 +19,38 @@ function BookCard({ book }) {
 
   return (
     <article className="book-card">
-      <h3>{book.title}</h3>
+      <div className="book-card-cover" aria-hidden="true">
+        <span>{book.title?.charAt(0)?.toUpperCase() || 'B'}</span>
+      </div>
 
-      <p>
-        <strong>Author:</strong> {book.author}
-      </p>
+      <div className="book-card-content">
+        <span className="book-genre">
+          {book.genre?.name || book.genre || 'Uncategorized'}
+        </span>
 
-      <p>
-        <strong>Published:</strong> {book.publishedYear}
-      </p>
+        <h3>{book.title}</h3>
 
-      <p>
-        <strong>Genre:</strong>{' '}
-        {book.genre?.name || book.genre || 'Uncategorized'}
-      </p>
+        <p><strong>Author:</strong> {book.author}</p>
+        <p><strong>Published:</strong> {book.publishedYear}</p>
 
-      <Link to={`/books/${book.id}`}>
-        View Details
-      </Link>
+        <Link to={`/books/${book.id}`} className="book-details-link">
+          Explore book →
+        </Link>
 
-      <button type="button" onClick={handleReadingList}>
-        {isInReadingList ? 'Remove from Reading List' : 'Add to Reading List'}
-      </button>
+        <button
+          type="button"
+          onClick={handleReadingList}
+          aria-label={
+            isInReadingList
+              ? `Remove ${book.title} from reading list`
+              : `Add ${book.title} to reading list`
+          }
+        >
+          {isInReadingList
+            ? 'Remove from Reading List'
+            : 'Add to Reading List'}
+        </button>
+      </div>
     </article>
   );
 }

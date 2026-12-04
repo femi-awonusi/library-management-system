@@ -1,26 +1,33 @@
 
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+
 :root {
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #263449;
-  background: #f5f7fb;
+  font-family: 'DM Sans', sans-serif;
+  color: #252b28;
+  background: #f8f7f3;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  --primary: #183b66;
-  --primary-hover: #102b4d;
-  --accent: #3978c5;
-  --text: #263449;
-  --muted: #68778c;
-  --background: #f5f7fb;
+  --primary: #183c32;
+  --primary-hover: #102c25;
+  --accent: #bd8952;
+  --text: #252b28;
+  --muted: #777b73;
+  --background: #f8f7f3;
   --surface: #ffffff;
-  --border: #e1e7ef;
-  --shadow: 0 4px 16px rgba(25, 50, 80, 0.07);
+  --border: #e9e6df;
+  --shadow: 0 8px 28px rgba(35, 48, 40, 0.07);
+  --heading-font: 'Playfair Display', Georgia, serif;
 }
 
 * {
   box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -32,17 +39,22 @@ body {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 
+button {
+  cursor: pointer;
+}
+
 a {
-  color: var(--accent);
+  color: var(--primary);
   text-decoration: none;
 }
 
 a:hover {
-  text-decoration: underline;
+  color: var(--accent);
 }
 
 #root {
@@ -52,20 +64,26 @@ a:hover {
 h1,
 h2,
 h3,
+h4 {
+  margin-top: 0;
+  color: var(--primary);
+  font-family: var(--heading-font);
+} 
+
 p {
   margin-top: 0;
-}
-
-h1,
-h2,
-h3 {
-  color: var(--primary);
 }
 
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
+textarea:focus-visible,
 a:focus-visible {
-  outline: 3px solid rgba(57, 120, 197, 0.35);
+  outline: 3px solid rgba(189, 137, 82, 0.4);
   outline-offset: 3px;
+}
+
+::selection {
+  color: white;
+  background: var(--primary);
 }

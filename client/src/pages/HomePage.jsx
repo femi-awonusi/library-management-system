@@ -11,7 +11,6 @@ function HomePage() {
   const [genreLoading, setGenreLoading] = useState(true);
   const [genreError, setGenreError] = useState('');
 
-  // Fetch available genres when the page loads
   useEffect(() => {
     const controller = new AbortController();
 
@@ -21,43 +20,28 @@ function HomePage() {
         setGenreError('');
 
         const API_URL = import.meta.env.VITE_API_URL;
-
-        if (!API_URL) {
-          throw new Error('API URL is not configured.');
-        }
+        if (!API_URL) throw new Error('API URL is not configured.');
 
         const response = await fetch(`${API_URL}/genres`, {
           signal: controller.signal,
         });
 
-        if (!response.ok) {
-          throw new Error('Failed to fetch genres.');
-        }
+        if (!response.ok) throw new Error('Failed to fetch genres.');
 
         const result = await response.json();
-
         setGenres(Array.isArray(result) ? result : []);
-
       } catch (err) {
-        if (err.name !== 'AbortError') {
-          setGenreError(err.message);
-        }
+        if (err.name !== 'AbortError') setGenreError(err.message);
       } finally {
-        if (!controller.signal.aborted) {
-          setGenreLoading(false);
-        }
+        if (!controller.signal.aborted) setGenreLoading(false);
       }
     }
 
     fetchGenres();
-
     return () => controller.abort();
   }, []);
 
-  // Keep the callback stable for SearchBar's debounce effect
-  const handleSearch = useCallback((value) => {
-    setSearch(value);
-  }, []);
+  const handleSearch = useCallback((value) => setSearch(value), []);
 
   return (
     <>
@@ -65,18 +49,19 @@ function HomePage() {
 
       <main className="home-page">
         <header>
-          <h1>Library Catalog</h1>
-          <p>Browse and discover books in our library.</p>
+          <p className="hero-kicker">YOUR NEXT CHAPTER STARTS HERE</p>
+          <h1>Discover your next favourite book.</h1>
+          <p>
+            Explore our collection, find stories that inspire you,
+            and keep the books you love close at hand.
+          </p>
         </header>
 
-        <section className="catalog-controls">
+        <section className="catalog-controls" aria-label="Find books">
           <SearchBar onSearch={handleSearch} />
 
           <div className="genre-filter">
-            <label htmlFor="genre-filter">
-              Filter by genre:
-            </label>
-
+            <label htmlFor="genre-filter">Explore by genre</label>
             <select
               id="genre-filter"
               value={genreId}
@@ -84,7 +69,6 @@ function HomePage() {
               disabled={genreLoading || Boolean(genreError)}
             >
               <option value="">All Genres</option>
-
               {genres.map((genre) => (
                 <option key={genre.id} value={genre.id}>
                   {genre.name}
@@ -95,12 +79,19 @@ function HomePage() {
         </section>
 
         {genreError && (
-          <p role="alert">
-            Unable to load genres: {genreError}
-          </p>
+          <p role="alert">Unable to load genres: {genreError}</p>
         )}
 
-        <BookGrid genreId={genreId} search={search} />
+        <section aria-label="Library book collection">
+          <div className="catalog-heading">
+            <div>
+              <p className="hero-kicker">THE COLLECTION</p>
+              <h2>Browse the library</h2>
+            </div>
+          </div>
+
+          <BookGrid genreId={genreId} search={search} />
+        </section>
       </main>
     </>
   );
