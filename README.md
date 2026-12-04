@@ -256,32 +256,51 @@ The frontend runs locally at:
 
 ## API Endpoints
 
-The backend exposes REST API endpoints for the application's main features.
+The backend exposes REST API endpoints for authentication, catalogue management, reading lists, reviews, borrowing requests, and library space bookings.
 
-| Method | Endpoint                     | Description                            |
-| ------ | ---------------------------- | -------------------------------------- |
-| POST   | `/auth/register`             | Register a user                        |
-| POST   | `/auth/login`                | Authenticate a user                    |
-| GET    | `/books`                     | Retrieve books                         |
-| GET    | `/books/:id`                 | Retrieve a book                        |
-| POST   | `/books`                     | Create a book (librarian)              |
-| PATCH  | `/books/:id`                 | Update a book (librarian)              |
-| DELETE | `/books/:id`                 | Delete a book (librarian)              |
-| GET    | `/genres`                    | Retrieve genres                        |
-| GET    | `/books/:bookId/reviews`     | Retrieve book reviews                  |
-| POST   | `/books/:bookId/reviews`     | Submit a review                        |
-| PATCH  | `/books/:bookId/reviews`     | Update a review                        |
-| DELETE | `/books/:bookId/reviews`     | Delete a review                        |
-| POST   | `/bookings`                  | Create a space booking                 |
-| GET    | `/admin/borrow-requests`     | View borrowing requests (librarian)    |
-| PATCH  | `/admin/borrow-requests/:id` | Update a borrowing request (librarian) |
-| GET    | `/admin/bookings`            | View bookings (librarian)              |
+| Method | Endpoint                     | Description                                           |
+| ------ | ---------------------------- | ----------------------------------------------------- |
+| POST   | `/auth/register`             | Register a new user                                   |
+| POST   | `/auth/login`                | Authenticate a user                                   |
+| GET    | `/books`                     | Retrieve books with search, filtering, and pagination |
+| GET    | `/books/:id`                 | Retrieve an individual book                           |
+| POST   | `/books`                     | Create a book (librarian)                             |
+| PATCH  | `/books/:id`                 | Update a book (librarian)                             |
+| DELETE | `/books/:id`                 | Delete a book (librarian)                             |
+| GET    | `/genres`                    | Retrieve all genres                                   |
+| GET    | `/genres/:id`                | Retrieve an individual genre                          |
+| POST   | `/genres`                    | Create a genre                                        |
+| PATCH  | `/genres/:id`                | Update a genre                                        |
+| DELETE | `/genres/:id`                | Delete a genre                                        |
+| GET    | `/reading-list`              | Retrieve the authenticated user's reading list        |
+| POST   | `/reading-list`              | Add a book to the reading list                        |
+| DELETE | `/reading-list/:bookId`      | Remove a book from the reading list                   |
+| DELETE | `/reading-list`              | Clear the reading list                                |
+| POST   | `/reading-list/merge`        | Merge locally stored book IDs into the reading list   |
+| GET    | `/books/:bookId/reviews`     | Retrieve reviews for a book                           |
+| POST   | `/books/:bookId/reviews`     | Submit a review                                       |
+| PATCH  | `/books/:bookId/reviews`     | Update a review                                       |
+| DELETE | `/books/:bookId/reviews`     | Delete a review                                       |
+| GET    | `/borrow-requests`           | Retrieve the authenticated user's borrowing requests  |
+| POST   | `/borrow-requests`           | Submit a borrowing request                            |
+| PATCH  | `/borrow-requests/:id`       | Update a borrowing request status (librarian)         |
+| GET    | `/bookings`                  | Retrieve the authenticated user's bookings            |
+| POST   | `/bookings`                  | Create a library space booking                        |
+| GET    | `/admin/borrow-requests`     | View all borrowing requests (librarian)               |
+| PATCH  | `/admin/borrow-requests/:id` | Update a borrowing request (librarian)                |
+| GET    | `/admin/bookings`            | View all bookings (librarian)                         |
+
+### Authentication
 
 Protected endpoints require a valid JWT access token in the request header:
 
 ```http
 Authorization: Bearer YOUR_ACCESS_TOKEN
 ```
+
+Reading-list, borrowing-request, and booking operations require authentication. Administrative operations and borrowing-request status updates require the `LIBRARIAN` role.
+
+````
 
 ## Testing
 
@@ -291,7 +310,7 @@ Run unit tests:
 
 ```powershell
 npm test
-```
+````
 
 Run end-to-end tests:
 
