@@ -11,6 +11,7 @@ import { ReadingListModule } from './reading-list/reading-list.module.js';
 import { BorrowRequestsModule } from './borrow-requests/borrow-requests.module.js';
 import { BookingsModule } from './bookings/bookings.module.js';
 import { AdminModule } from './admin/admin.module.js';
+import { ReviewsModule } from './reviews/reviews.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -19,6 +20,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     PrismaModule,
     GenresModule,
     BooksModule,
+    ReviewsModule,
     AuthModule,
     ReadingListModule,
 
