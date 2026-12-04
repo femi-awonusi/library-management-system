@@ -10,12 +10,14 @@ import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
 import AdminDashboard from './pages/AdminDashboard';
 import SpaceBookingPage from './pages/SpaceBookingPage';
+import ReadingListPage from './pages/ReadingListPage';
 
 function App() {
   return (
     <ReadingListProvider>
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/reading-list" element={<ReadingListPage />} />
         <Route path="/books/:id" element={<BookDetail />} />
 
         <Route path="/login" element={<LoginPage />} />

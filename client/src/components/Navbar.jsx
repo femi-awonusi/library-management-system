@@ -27,7 +27,9 @@ function Navbar() {
 
         <Link to="/space-booking">Book a Space</Link>
 
-        <span>Reading List ({readingList.length})</span>
+        <Link to="/reading-list">
+          Reading List ({readingList.length})
+        </Link>
 
         {user?.role === 'LIBRARIAN' && (
           <Link to="/admin">Admin Dashboard</Link>
