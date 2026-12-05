@@ -1,7 +1,9 @@
+
 process.env.JWT_SECRET = 'e2e-test-secret';
 
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
@@ -15,6 +17,14 @@ const mockPrisma = {
   },
   genre: {
     findMany: vi.fn(),
+  },
+  space: {
+    findUnique: vi.fn(),
+  },
+  booking: {
+    findMany: vi.fn(),
+    findFirst: vi.fn(),
+    create: vi.fn(),
   },
 };
 
@@ -55,10 +65,10 @@ describe('Library API (e2e)', () => {
     await app.init();
   });
 
-    afterEach(async () => {
-      if (app) {
-        await app.close();
-      }
+  afterEach(async () => {
+    if (app) {
+      await app.close();
+    }
   });
 
   it('GET / should return Hello World', async () => {
@@ -92,5 +102,56 @@ describe('Library API (e2e)', () => {
       .post('/books')
       .send({})
       .expect(401);
+  });
+
+  it('POST /bookings should reject overlapping bookings', async () => {
+    const jwtService = app.get(JwtService);
+
+const token = jwtService.sign(
+  {
+    sub: 1,
+    email: 'patron@example.com',
+    role: 'PATRON',
+  },
+  {
+    secret: 'e2e-test-secret',
+  },
+);
+
+    const bookingPayload = {
+      spaceId: 1,
+      startTime: '2026-12-10T10:00:00.000Z',
+      endTime: '2026-12-10T12:00:00.000Z',
+    };
+
+    mockPrisma.space.findUnique.mockResolvedValue({
+      id: 1,
+      name: 'Main Reading Room',
+    });
+
+    mockPrisma.booking.findFirst
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ id: 10 });
+
+    mockPrisma.booking.create.mockResolvedValue({
+      id: 10,
+      userId: 1,
+      spaceId: 1,
+      ...bookingPayload,
+    });
+
+    await request(app.getHttpServer())
+      .post('/bookings')
+      .set('Authorization', `Bearer ${token}`)
+      .send(bookingPayload)
+      .expect(201);
+
+    await request(app.getHttpServer())
+      .post('/bookings')
+      .set('Authorization', `Bearer ${token}`)
+      .send(bookingPayload)
+      .expect(409);
+
+    expect(mockPrisma.booking.create).toHaveBeenCalledOnce();
   });
 });

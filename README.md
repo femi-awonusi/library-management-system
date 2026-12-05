@@ -8,6 +8,36 @@ A full-stack library management application built with **NestJS, React, Prisma O
 - **Backend API:** https://library-management-api-rtcr.onrender.com
 - **GitHub Repository:** https://github.com/femi-awonusi/library-management-system
 
+## Application Screenshots
+
+### Homepage
+
+![Library homepage](screenshots/01-homepage.png)
+
+### Book Details and Reviews
+
+![Book details and reviews](screenshots/02-book-details-and-reviews.png)
+
+### Reading List
+
+![Reading list](screenshots/03-reading-list.png)
+
+### Space Booking
+
+![Space booking](screenshots/04-space-booking.png)
+
+### Admin Dashboard
+
+![Admin dashboard](screenshots/05-admin-dashboard.png)
+
+### Admin Bookings
+
+![Admin bookings](screenshots/06-admin-bookings.png)
+
+### Booking Conflict Prevention
+
+![Booking conflict prevention](screenshots/07-booking-conflict.png)
+
 ## Features
 
 ### Book Catalogue
@@ -326,15 +356,21 @@ npm run build
 
 ### Verified Test Results
 
-The latest successful test run reported:
+The latest successful test runs reported:
 
 | Test category    | Test files | Tests passed |
 | ---------------- | ---------: | -----------: |
-| Unit tests       |          9 |           13 |
-| End-to-end tests |          1 |            4 |
-| **Total**        |     **10** |       **17** |
+| Unit tests       |          9 |           25 |
+| End-to-end tests |          1 |            5 |
+| **Total**        |     **10** |       **30** |
 
-All 17 tests passed, and the NestJS production build completed successfully.
+All 30 tests passed successfully.
+
+The unit tests cover booking validation and conflicts, borrowing rules,
+administrative operations, review calculations, and fine calculations.
+
+The end-to-end tests cover API responses, book and genre retrieval,
+authentication protection, and booking conflict prevention.
 
 ## Deployment
 
